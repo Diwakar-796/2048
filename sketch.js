@@ -1,10 +1,20 @@
 const r = require("raylib");
+const { drawGrid } = require("./grid_bg");
 
 function createWindow(window) {
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(window.width, window.height, window.title);
   r.SetTargetFPS(window.fps);
 }
+
+const createMatrix = function (rows, cols) {
+  const matrix = [];
+
+  for (let i = 0; i < rows; i++) {
+    matrix.push(Array(cols).fill(0));
+  }
+  return matrix;
+};
 
 function setup() {
   const window = {
@@ -14,18 +24,30 @@ function setup() {
     fps: 60,
   };
 
+  const grid = {
+    rows: 4,
+    cols: 4,
+  };
+
+  const cellSize = window.width / 4;
+
+  const matrix = createMatrix(grid.rows, grid.cols);
+  matrix[0][0] = 2;
+
   createWindow(window);
 
-  return { window };
+  return { window, grid, cellSize, matrix };
 }
 
 function update(world) {}
 
 function draw(world) {
+  const { window, grid, cellSize } = world;
+
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
 
-  r.DrawRectangle(100, 100, 100, 100, r.RED);
+  drawGrid(window, grid, cellSize);
 
   r.EndDrawing();
 }
