@@ -47,7 +47,27 @@ function setup() {
 
   createWindow(window);
 
-  return { window, grid, cellSize, matrix, moveRight, emptySpaces, gameOver };
+  const pallete = {
+    2: { r: 239, g: 71, b: 111, a: 255 },
+    4: { r: 255, g: 209, b: 102, a: 255 },
+    8: { r: 6, g: 214, b: 160, a: 255 },
+    16: { r: 17, g: 138, b: 178, a: 255 },
+    32: { r: 7, g: 59, b: 76, a: 255 },
+    64: { r: 212, g: 175, b: 55, a: 255 },
+    128: { r: 245, g: 235, b: 215, a: 255 },
+    256: { r: 45, g: 55, b: 80, a: 255 },
+  };
+
+  return {
+    window,
+    grid,
+    cellSize,
+    matrix,
+    moveRight,
+    emptySpaces,
+    gameOver,
+    pallete,
+  };
 }
 
 const crop = function (matrix, start, end) {
@@ -244,7 +264,7 @@ function getEmptySpaces(matrix) {
   return newEmptySpaces;
 }
 
-function drawMatrix(grid, matrix, cellSize) {
+function drawMatrix(grid, matrix, cellSize, pallete) {
   for (let i = 0; i < grid.rows; i++) {
     for (let j = 0; j < grid.cols; j++) {
       if (matrix[i][j] !== 0) {
@@ -252,23 +272,32 @@ function drawMatrix(grid, matrix, cellSize) {
 
         const x = j * cellSize;
         const y = i * cellSize;
-        r.DrawRectangle(x, y, cellSize, cellSize, r.LIGHTGRAY);
-        r.DrawText(val, x + 40, y + 30, 70, r.DARKGRAY);
+
+        const color = pallete[val];
+
+        const rect = {
+          x,
+          y,
+          width: cellSize,
+          height: cellSize,
+        };
+        r.DrawRectangleRounded(rect, 0.2, 3, color);
+        r.DrawText(val, x + 40, y + 30, 70, r.BLACK);
       }
     }
   }
 }
 
 function draw(world) {
-  const { window, grid, cellSize, matrix, gameOver } = world;
+  const { window, grid, cellSize, matrix, gameOver, pallete } = world;
 
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
 
-  drawMatrix(grid, matrix, cellSize);
   drawGrid(window, grid, cellSize);
+  drawMatrix(grid, matrix, cellSize, pallete);
 
-  if (gameOver) r.DrawText("Game Over", 80, 100, 80, r.RED);
+  if (gameOver) r.DrawText("Game Over", 80, 80, 60, r.BLACK);
 
   r.EndDrawing();
 }
