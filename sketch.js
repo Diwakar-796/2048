@@ -1,30 +1,47 @@
 const r = require("raylib");
 
-const WIDTH = 500;
-const HEIGHT = 400;
-const FPS = 60;
-
-function setup() {
-    r.InitWindow(WIDTH, HEIGHT, "Title");
-    r.SetTargetFPS(FPS);
+function createWindow(window) {
+  r.SetTraceLogLevel(r.LOG_NONE);
+  r.InitWindow(window.width, window.height, window.title);
+  r.SetTargetFPS(window.fps);
 }
 
-function update() { }
+function setup() {
+  const window = {
+    width: 500,
+    height: 500,
+    title: "2048",
+    fps: 60,
+  };
 
-function draw() { }
+  createWindow(window);
+
+  return { window };
+}
+
+function update(world) {}
+
+function draw(world) {
+  r.BeginDrawing();
+  r.ClearBackground(r.RAYWHITE);
+
+  r.DrawRectangle(100, 100, 100, 100, r.RED);
+
+  r.EndDrawing();
+}
 
 function running() {
-    return !r.WindowShouldClose();
+  return !r.WindowShouldClose();
 }
 
 function teardown() {
-    r.CloseWindow();
+  r.CloseWindow();
 }
 
 module.exports = {
-    running,
-    setup,
-    update,
-    draw,
-    teardown,
+  running,
+  setup,
+  update,
+  draw,
+  teardown,
 };
