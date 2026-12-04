@@ -31,9 +31,16 @@ function setup() {
 
   const cellSize = window.width / 4;
 
-  const matrix = createMatrix(grid.rows, grid.cols);
-  matrix[0][3] = 2;
+  // const matrix = createMatrix(grid.rows, grid.cols);
+  // matrix[0][3] = 2;
   // matrix[3][0] = 16;
+
+  const matrix = [
+    [0, 4, 4, 0],
+    [2, 2, 4, 0],
+    [0, 4, 4, 0],
+    [0, 0, 0, 0],
+  ];
 
   const moveRight = false;
 
@@ -51,7 +58,38 @@ const crop = function (matrix, start, end) {
   return arr;
 };
 
-function update(world) {}
+function moveLeft(matrix) {
+  for (let i = 0; i < 4; i++) {
+    const filteredArr = crop(
+      matrix,
+      { row: i, col: 0 },
+      { row: i, col: 4 },
+    ).filter((n) => n !== 0);
+
+    for (let i = 0; i < filteredArr.length; i++) {
+      if (filteredArr[i] === filteredArr[i + 1]) {
+        filteredArr[i] = filteredArr[i] + filteredArr[i + 1];
+        filteredArr[i + 1] = 0;
+      }
+    }
+
+    const str = filteredArr
+      .filter((n) => n !== 0)
+      .reduce((a, n) => a + String(n), "");
+
+    const tempArr = [...str.padEnd(4, "0")].map((n) => Number(n));
+
+    matrix[i] = tempArr;
+  }
+}
+
+function update(world) {
+  const { matrix } = world;
+
+  if (r.IsKeyPressed(r.KEY_LEFT)) {
+    moveLeft(matrix);
+  }
+}
 
 function drawMatrix(grid, matrix, cellSize) {
   for (let i = 0; i < grid.rows; i++) {
