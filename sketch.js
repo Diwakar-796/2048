@@ -32,8 +32,8 @@ function setup() {
   const cellSize = window.width / 4;
 
   const matrix = createMatrix(grid.rows, grid.cols);
-  matrix[0][0] = 2;
-  matrix[3][0] = 16;
+  matrix[0][3] = 2;
+  // matrix[3][0] = 16;
 
   const moveRight = false;
 
@@ -42,9 +42,16 @@ function setup() {
   return { window, grid, cellSize, matrix, moveRight };
 }
 
-function update(world) {
-  moveMatrix(world.matrix);
-}
+const crop = function (matrix, start, end) {
+  const arr = [];
+
+  for (let row = start.row; row <= end.row; row++) {
+    arr.push(...matrix[row].slice(start.col, end.col + 1));
+  }
+  return arr;
+};
+
+function update(world) {}
 
 function drawMatrix(grid, matrix, cellSize) {
   for (let i = 0; i < grid.rows; i++) {
@@ -67,9 +74,8 @@ function draw(world) {
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
 
-  drawGrid(window, grid, cellSize);
-
   drawMatrix(grid, matrix, cellSize);
+  drawGrid(window, grid, cellSize);
 
   r.EndDrawing();
 }
