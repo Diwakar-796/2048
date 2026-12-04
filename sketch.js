@@ -33,21 +33,43 @@ function setup() {
 
   const matrix = createMatrix(grid.rows, grid.cols);
   matrix[0][0] = 2;
+  matrix[3][0] = 16;
+
+  const moveRight = false;
 
   createWindow(window);
 
-  return { window, grid, cellSize, matrix };
+  return { window, grid, cellSize, matrix, moveRight };
 }
 
-function update(world) {}
+function update(world) {
+  moveMatrix(world.matrix);
+}
+
+function drawMatrix(grid, matrix, cellSize) {
+  for (let i = 0; i < grid.rows; i++) {
+    for (let j = 0; j < grid.cols; j++) {
+      if (matrix[i][j] !== 0) {
+        const val = String(matrix[i][j]);
+
+        const x = j * cellSize;
+        const y = i * cellSize;
+        r.DrawRectangle(x, y, cellSize, cellSize, r.LIGHTGRAY);
+        r.DrawText(val, x + 40, y + 30, 70, r.DARKGRAY);
+      }
+    }
+  }
+}
 
 function draw(world) {
-  const { window, grid, cellSize } = world;
+  const { window, grid, cellSize, matrix } = world;
 
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
 
   drawGrid(window, grid, cellSize);
+
+  drawMatrix(grid, matrix, cellSize);
 
   r.EndDrawing();
 }
