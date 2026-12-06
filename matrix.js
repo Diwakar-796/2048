@@ -1,5 +1,6 @@
-const r = require("raylib");
+const rl = require("raylib");
 const { getRandomValue } = require("./geometry.js");
+const geo = require("./geometry.js");
 
 const createMatrix = (rows, cols) => {
   const matrix = [];
@@ -19,10 +20,10 @@ const createMatrix = (rows, cols) => {
 
 const crop = (matrix, start, end) => {
   const arr = [];
-
   for (let row = start.row; row <= end.row; row++) {
     arr.push(...matrix[row].slice(start.col, end.col + 1));
   }
+
   return arr;
 };
 
@@ -39,105 +40,114 @@ const getEmptySpaces = (matrix) => {
   return newEmptySpaces;
 };
 
-const moveUp = (matrix) => {
-  for (let i = 0; i < 4; i++) {
-    const filteredArr = crop(
-      matrix,
-      { row: 0, col: i },
-      { row: 3, col: i },
-    ).filter((n) => n !== 0);
+const getData = (matrix, i, start, end) => {
+  const filteredArr = crop(matrix, start, end).filter((n) => n !== 0);
 
-    for (let i = 0; i < filteredArr.length; i++) {
-      if (filteredArr[i] === filteredArr[i + 1]) {
-        filteredArr[i] = filteredArr[i] + filteredArr[i + 1];
-        filteredArr[i + 1] = 0;
-      }
-    }
-
-    const tempArr = filteredArr.filter((n) => n !== 0);
-    for (let k = tempArr.length; k < 4; k++) {
-      tempArr.push(0);
-    }
-
-    for (let row = 0; row <= 3; row++) {
-      matrix[row][i] = tempArr[row];
+  for (let i = 0; i < filteredArr.length; i++) {
+    if (filteredArr[i] === filteredArr[i + 1]) {
+      filteredArr[i] = filteredArr[i] + filteredArr[i + 1];
+      filteredArr[i + 1] = 0;
     }
   }
+
+  return filteredArr.filter((n) => n !== 0);
+};
+
+const moveUp = (matrix) => {
+  for (let i = 0; i < 4; i++) {
+    const start = { row: 0, col: i };
+    const end = { row: 3, col: i };
+    const rowData = getData(matrix, i, start, end);
+    for (let k = rowData.length; k < 4; k++) {
+      rowData.push(0);
+    }
+
+    for (let row = 0; row < 4; row++) {
+      matrix[row][i] = rowData[row];
+    }
+  }
+
+  return matrix;
 };
 
 const moveDown = (matrix) => {
   for (let i = 0; i < 4; i++) {
-    const filteredArr = crop(
-      matrix,
-      { row: 0, col: i },
-      { row: 3, col: i },
-    ).filter((n) => n !== 0);
+    const start = { row: 0, col: i };
+    const end = { row: 3, col: i };
+    const rowData = getData(matrix, i, start, end);
 
-    for (let i = 0; i < filteredArr.length; i++) {
-      if (filteredArr[i] === filteredArr[i + 1]) {
-        filteredArr[i] = filteredArr[i] + filteredArr[i + 1];
-        filteredArr[i + 1] = 0;
-      }
+    for (let k = rowData.length; k < 4; k++) {
+      rowData.unshift(0);
     }
 
-    const tempArr = filteredArr.filter((n) => n !== 0);
-    for (let k = tempArr.length; k < 4; k++) {
-      tempArr.unshift(0);
-    }
-
-    for (let row = 0; row <= 3; row++) {
-      matrix[row][i] = tempArr[row];
+    for (let row = 0; row < 4; row++) {
+      matrix[row][i] = rowData[row];
     }
   }
+
+  return matrix;
 };
 
 const moveLeft = (matrix) => {
   for (let i = 0; i < 4; i++) {
-    const filteredArr = crop(
-      matrix,
-      { row: i, col: 0 },
-      { row: i, col: 4 },
-    ).filter((n) => n !== 0);
+    const start = { row: i, col: 0 };
+    const end = { row: i, col: 3 };
+    const colData = getData(matrix, i, start, end);
 
-    for (let i = 0; i < filteredArr.length; i++) {
-      if (filteredArr[i] === filteredArr[i + 1]) {
-        filteredArr[i] = filteredArr[i] + filteredArr[i + 1];
-        filteredArr[i + 1] = 0;
-      }
+    for (let k = colData.length; k < 4; k++) {
+      colData.push(0);
     }
 
-    const tempArr = filteredArr.filter((n) => n !== 0);
-    for (let k = tempArr.length; k < 4; k++) {
-      tempArr.push(0);
-    }
-
-    matrix[i] = tempArr;
+    matrix[i] = colData;
   }
+
+  return matrix;
 };
 
 const moveRight = (matrix) => {
   for (let i = 0; i < 4; i++) {
-    const filteredArr = crop(
-      matrix,
-      { row: i, col: 0 },
-      { row: i, col: 4 },
-    ).filter((n) => n !== 0);
+    const start = { row: i, col: 0 };
+    const end = { row: i, col: 3 };
+    const colData = getData(matrix, i, start, end);
 
-    for (let i = 0; i < filteredArr.length; i++) {
-      if (filteredArr[i] === filteredArr[i + 1]) {
-        filteredArr[i] = filteredArr[i] + filteredArr[i + 1];
-        filteredArr[i + 1] = 0;
-      }
+    for (let k = colData.length; k < 4; k++) {
+      colData.unshift(0);
     }
 
-    const str = filteredArr.filter((n) => n !== 0);
-    for (let k = str.length; k < 4; k++) {
-      str.unshift(0);
-    }
-
-    matrix[i] = str;
+    matrix[i] = colData;
   }
+
+  return matrix;
 };
+
+const something = (matrix, emptySpaces) => {
+  if (emptySpaces.length === 0) return;
+  const { row, col } = geo.getRandomPos(emptySpaces);
+  matrix[row][col] = geo.getRandomValue();
+};
+
+function update(matrix, world, emptySpaces) {
+  if (rl.IsKeyPressed(rl.KEY_LEFT)) {
+    world.matrix = moveLeft(matrix);
+    world.emptySpaces = getEmptySpaces(world.matrix);
+    something(matrix, emptySpaces);
+  }
+  if (rl.IsKeyPressed(rl.KEY_RIGHT)) {
+    world.matrix = moveRight(matrix);
+    world.emptySpaces = getEmptySpaces(world.matrix);
+    something(matrix, emptySpaces);
+  }
+  if (rl.IsKeyPressed(rl.KEY_UP)) {
+    world.matrix = moveUp(matrix);
+    world.emptySpaces = getEmptySpaces(world.matrix);
+    something(matrix, emptySpaces);
+  }
+  if (rl.IsKeyPressed(rl.KEY_DOWN)) {
+    world.matrix = moveDown(matrix);
+    world.emptySpaces = getEmptySpaces(world.matrix);
+    something(matrix, emptySpaces);
+  }
+}
 
 const draw = (grid, matrix, cellSize, pallete) => {
   for (let i = 0; i < grid.rows; i++) {
@@ -145,20 +155,17 @@ const draw = (grid, matrix, cellSize, pallete) => {
       if (matrix[i][j] !== 0) {
         const val = String(matrix[i][j]);
 
-        const x = j * cellSize + 5;
-        const y = i * cellSize + 5;
-
         const color = pallete[val];
 
         const rect = {
-          x,
-          y,
+          x: j * cellSize + 5,
+          y: i * cellSize + 5,
           width: cellSize - 10,
           height: cellSize - 10,
         };
 
-        r.DrawRectangleRounded(rect, 0.2, 3, color);
-        r.DrawText(val, x + 40, y + 30, 70, r.BLACK);
+        rl.DrawRectangleRounded(rect, 0.2, 3, color);
+        rl.DrawText(val, rect.x + 40, rect.y + 30, 70, rl.BLACK);
       }
     }
   }
@@ -167,6 +174,7 @@ const draw = (grid, matrix, cellSize, pallete) => {
 module.exports = {
   createMatrix,
   crop,
+  update,
   draw,
   moveDown,
   moveLeft,
