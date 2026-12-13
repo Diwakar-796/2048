@@ -1,24 +1,19 @@
 const rl = require("raylib");
-const mt = require("./matrix.js");
-const { drawGrid } = require("./grid_bg.js");
+const { drawGrid } = require("./grid.js");
+const {
+  getEmptyMatrix,
+  getEmptyCells,
+  getNeighbours,
+  isAnyNeighbourEqual,
+  addNewTileToMatrix,
+  updateMatrix,
+  drawMatrix,
+} = require("./matrix.js");
 
 const createWindow = (window) => {
   rl.SetTraceLogLevel(rl.LOG_NONE);
   rl.InitWindow(window.width, window.height, window.title);
   rl.SetTargetFPS(window.fps);
-};
-
-const getPallete = () => {
-  return {
-    2: { r: 239, g: 71, b: 111, a: 255 },
-    4: { r: 255, g: 209, b: 102, a: 255 },
-    8: { r: 6, g: 214, b: 160, a: 255 },
-    16: { r: 17, g: 138, b: 178, a: 255 },
-    32: { r: 7, g: 59, b: 76, a: 255 },
-    64: { r: 212, g: 175, b: 55, a: 255 },
-    128: { r: 245, g: 235, b: 215, a: 255 },
-    256: { r: 45, g: 55, b: 80, a: 255 },
-  };
 };
 
 const setup = () => {
@@ -29,86 +24,78 @@ const setup = () => {
     fps: 60,
   };
 
-  const grid = {
-    rows: 4,
-    cols: 4,
+  const grid = { rows: 4, cols: 4 };
+  const size = window.height / grid.rows;
+
+  let matrix = getEmptyMatrix(grid.rows, grid.cols);
+  matrix = addNewTileToMatrix(matrix);
+  matrix = addNewTileToMatrix(matrix);
+
+  const isGameOver = false;
+
+  const pallete = {
+    2: { r: 239, g: 71, b: 111, a: 255 },
+    4: { r: 255, g: 209, b: 102, a: 255 },
+    8: { r: 6, g: 214, b: 160, a: 255 },
+    16: { r: 17, g: 138, b: 178, a: 255 },
+    32: { r: 7, g: 59, b: 76, a: 255 },
+    64: { r: 212, g: 175, b: 55, a: 255 },
+    128: { r: 245, g: 235, b: 215, a: 255 },
+    256: { r: 45, g: 55, b: 80, a: 255 },
+    512: { r: 212, g: 160, b: 23, a: 255 },
+    1024: { r: 92, g: 158, b: 173, a: 255 },
+    2048: { r: 139, g: 195, b: 74, a: 255 },
+    4096: { r: 240, g: 98, b: 146, a: 255 },
+    8192: { r: 57, g: 73, b: 171, a: 255 },
+    16384: { r: 255, g: 112, b: 67, a: 255 },
+    32768: { r: 0, g: 150, b: 136, a: 255 },
+    65536: { r: 141, g: 110, b: 99, a: 255 },
   };
-
-  const cellSize = window.width / 4;
-
-  const gameOver = false;
-
-  const matrix = mt.createMatrix(grid.rows, grid.cols);
-
-  const emptySpaces = [];
-
-  const pallete = getPallete();
 
   createWindow(window);
 
-  return {
-    window,
-    grid,
-    cellSize,
-    matrix,
-    emptySpaces,
-    gameOver,
-    pallete,
-  };
+  return { window, size, grid, matrix, isGameOver, pallete };
 };
 
-const isGameOver = (matrix) => {
-  for (let i = 0; i < 4; i++) {
-    const cropedValues = mt.crop(
-      matrix,
-      { row: i, col: 0 },
-      { row: i, col: 4 },
-    );
-    const hasZero = matrix.flat().some((n) => n === 0);
+const checkGameStatus = (matrix) => {
+  if (getEmptyCells(matrix).length > 0) return false;
 
-    if (!hasZero && !geo.areNeighboursEqual(cropedValues)) {
-      const cropedValues2 = mt.crop(
-        matrix,
-        { row: 0, col: i },
-        { row: 3, col: i },
-      );
-
-      if (geo.areNeighboursEqual(cropedValues2)) return false;
-    } else return false;
-  }
-
-  return true;
+  return !matrix.some((row, i) =>
+    row.some((cell, j) => {
+      const neighbours = getNeighbours(matrix, i, j);
+      return isAnyNeighbourEqual(neighbours, cell);
+    }),
+  );
 };
 
 const update = (world) => {
-  const { matrix, emptySpaces, grid } = world;
-
   if (rl.IsKeyPressed(rl.KEY_R)) {
-    world.matrix = mt.createMatrix(grid.rows, grid.cols);
-    world.gameOver = false;
+    world.matrix = getEmptyMatrix(world.grid.rows, world.grid.cols);
+    world.matrix = addNewTileToMatrix(world.matrix);
+    world.matrix = addNewTileToMatrix(world.matrix);
+    world.isGameOver = false;
   }
 
-  world.gameOver = isGameOver(matrix);
+  world.isGameOver = checkGameStatus(world.matrix);
+  if (world.isGameOver) return;
 
-  if (world.gameOver) return;
-
-  mt.update(matrix, world, emptySpaces);
-};
-
-const drawGameOver = (gameOver) => {
-  if (gameOver) rl.DrawText("Game Over", 80, 80, 60, rl.BLACK);
+  world.matrix = updateMatrix(world.matrix);
 };
 
 const draw = (world) => {
-  const { window, grid, cellSize, matrix, gameOver, pallete } = world;
+  const { window, size, grid, matrix, pallete } = world;
 
   rl.BeginDrawing();
-  rl.ClearBackground(rl.RAYWHITE);
+  rl.ClearBackground({ r: 30, g: 33, b: 41, a: 255 });
 
-  drawGrid(window, grid, cellSize);
-  mt.draw(grid, matrix, cellSize, pallete);
-
-  drawGameOver(gameOver);
+  drawMatrix(matrix, size, pallete);
+  drawGrid(grid, size);
+  if (world.isGameOver) {
+    const color = { r: 200, g: 200, b: 200, a: 180 };
+    rl.DrawRectangle(0, 0, window.width, window.height, color);
+    rl.DrawText("Game Over", 120, 100, 50, rl.BLACK);
+    rl.DrawText("Press R for restart", 100, 250, 30, rl.BLACK);
+  }
 
   rl.EndDrawing();
 };
